@@ -19,9 +19,19 @@ const forceBrokenNavigatorLocale = () => {
 forceBrokenNavigatorLocale();
 
 window.__reproErrors = [];
+window.__reproConsoleErrors = [];
 window.addEventListener('error', (event) => {
   window.__reproErrors.push(String(event.error ?? event.message));
 });
+window.addEventListener('unhandledrejection', (event) => {
+  window.__reproErrors.push(String(event.reason));
+});
+
+const originalConsoleError = console.error.bind(console);
+console.error = (...args) => {
+  window.__reproConsoleErrors.push(args.map((arg) => String(arg)).join(' '));
+  originalConsoleError(...args);
+};
 
 const queryClient = new QueryClient();
 
@@ -35,7 +45,7 @@ function App() {
           mounting <code>ReactQueryDevtools</code>.
         </p>
       </main>
-      <ReactQueryDevtools initialIsOpen={false} />
+      <ReactQueryDevtools initialIsOpen />
     </QueryClientProvider>
   );
 }
